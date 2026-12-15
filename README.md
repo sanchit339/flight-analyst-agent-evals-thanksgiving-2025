@@ -18,7 +18,8 @@ My work on Handshake's "Agent Evals: Catch Regressions in a Data Analyst Agent" 
 - **Average delay (q4):** averaging raw `arr_delay` let early arrivals cancel out late ones (14.91 min). The team counts early as 0: 23.12 min.
 
 ## Files
-- `docs/`: the Agent Console (static site served by GitHub Pages)
+- `app/`: source of the live console (Vite + React + TypeScript + Tailwind + shadcn/ui). Built and deployed to the `gh-pages` branch
+- `docs/`: the original plain HTML console, still served at `/legacy/` on the live site
 - `playbook/SKILL.before.md`, `playbook/SKILL.after.md`: the playbook before and after my edits
 - `report/report.md`: the stakeholder report on which airlines and airports to warn students about
 - `screenshots/`: scorecards before (2/6) and after (6/6)

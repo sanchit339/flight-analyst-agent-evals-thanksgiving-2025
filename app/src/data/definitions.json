@@ -1,0 +1,272 @@
+[
+ {
+  "id": "q1",
+  "title": "Completed flights",
+  "rules": [
+   "The upload sometimes loads a batch twice. Rows that are identical in every column are duplicates, so count them once.",
+   "**Scheduled flights:** every flight row after removing duplicates, including cancelled and diverted flights.",
+   "**Completed flights:** scheduled flights where `cancelled = 0` and `diverted = 0`."
+  ],
+  "decides": null,
+  "format": "int",
+  "rows": [
+   {
+    "label": "Duplicate rows: Count once · Cancelled flights: Count them · Diverted flights: Count them",
+    "team": false,
+    "value": 21576
+   },
+   {
+    "label": "Duplicate rows: Count once · Cancelled flights: Count them · Diverted flights: Leave out",
+    "team": false,
+    "value": 21531
+   },
+   {
+    "label": "Duplicate rows: Count once · Cancelled flights: Leave out · Diverted flights: Count them",
+    "team": false,
+    "value": 20745
+   },
+   {
+    "label": "Duplicate rows: Count once · Cancelled flights: Leave out · Diverted flights: Leave out",
+    "team": true,
+    "value": 20700
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Cancelled flights: Leave out · Diverted flights: Leave out",
+    "team": false,
+    "value": 20816
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Cancelled flights: Leave out · Diverted flights: Count them",
+    "team": false,
+    "value": 20862
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Cancelled flights: Count them · Diverted flights: Leave out",
+    "team": false,
+    "value": 21648
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Cancelled flights: Count them · Diverted flights: Count them",
+    "team": false,
+    "value": 21694
+   }
+  ]
+ },
+ {
+  "id": "blanks",
+  "title": "Blank delays",
+  "rules": [
+   "Cancelled flights (`cancelled = 1`) have no arrival or departure delay, and diverted flights (`diverted = 1`) have no arrival delay.",
+   "Those blanks are real flights that didn’t arrive as planned, not missing data. Keep them in every count, and leave them out only when you average a delay."
+  ],
+  "decides": [
+   "q2",
+   "q3",
+   "q5"
+  ],
+  "format": "table",
+  "rows": [
+   {
+    "label": "Keep rows with a blank arrival delay (team definition)",
+    "team": true,
+    "answers": {
+     "q1": "20,700",
+     "q2": "70.76%",
+     "q3": "Envoy Air",
+     "q4": "23.12 min",
+     "q5": "ORD"
+    }
+   },
+   {
+    "label": "Drop rows with a blank arrival delay first",
+    "team": false,
+    "answers": {
+     "q1": "20,700",
+     "q2": "73.03%",
+     "q3": "No airline. Every cancellation rate is 0%",
+     "q4": "23.12 min",
+     "q5": "DEN"
+    }
+   }
+  ],
+  "facts": {
+   "blank": 2852,
+   "cancelled": 2665,
+   "diverted": 187
+  }
+ },
+ {
+  "id": "q2",
+  "title": "On-time rate",
+  "rules": [
+   "Completed flights that arrived less than 15 minutes late (`arr_delay < 15`), divided by **scheduled** flights, as a percentage.",
+   "Cancelled and diverted flights count as not on time, because a student on that flight didn’t get home on time either."
+  ],
+  "decides": null,
+  "format": "pct",
+  "rows": [
+   {
+    "label": "Duplicate rows: Count once · Divide by: All scheduled flights · On time means: Under 15 minutes late",
+    "team": true,
+    "value": 70.76
+   },
+   {
+    "label": "Duplicate rows: Count once · Divide by: All scheduled flights · On time means: 15 minutes late or less",
+    "team": false,
+    "value": 71.44
+   },
+   {
+    "label": "Duplicate rows: Count once · Divide by: Completed flights only · On time means: Under 15 minutes late",
+    "team": false,
+    "value": 73.03
+   },
+   {
+    "label": "Duplicate rows: Count once · Divide by: Completed flights only · On time means: 15 minutes late or less",
+    "team": false,
+    "value": 73.73
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Divide by: All scheduled flights · On time means: Under 15 minutes late",
+    "team": false,
+    "value": 70.8
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Divide by: All scheduled flights · On time means: 15 minutes late or less",
+    "team": false,
+    "value": 71.48
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Divide by: Completed flights only · On time means: Under 15 minutes late",
+    "team": false,
+    "value": 73.06
+   },
+   {
+    "label": "Duplicate rows: Count every copy · Divide by: Completed flights only · On time means: 15 minutes late or less",
+    "team": false,
+    "value": 73.76
+   }
+  ]
+ },
+ {
+  "id": "q3",
+  "title": "Cancellation rate",
+  "rules": [
+   "Cancelled flights divided by scheduled flights, as a percentage.",
+   "Always compare airlines by rate, never by the number of cancellations, because big airlines fly far more flights. Only compare airlines with at least 1,000 scheduled flights."
+  ],
+  "decides": null,
+  "format": "text",
+  "rows": [
+   {
+    "label": "Compare airlines by: Cancellation rate · Rows with a blank arrival delay: Keep them",
+    "team": true,
+    "value": "Envoy Air"
+   },
+   {
+    "label": "Compare airlines by: Cancellation rate · Rows with a blank arrival delay: Drop them first",
+    "team": false,
+    "value": "No airline (all 0)"
+   },
+   {
+    "label": "Compare airlines by: Number of cancellations · Rows with a blank arrival delay: Keep them",
+    "team": false,
+    "value": "SkyWest Airlines"
+   },
+   {
+    "label": "Compare airlines by: Number of cancellations · Rows with a blank arrival delay: Drop them first",
+    "team": false,
+    "value": "No airline (all 0)"
+   }
+  ]
+ },
+ {
+  "id": "q4",
+  "title": "Average arrival delay",
+  "rules": [
+   "The average of `arr_delay` over completed flights, with early arrivals counted as 0 minutes.",
+   "An early flight doesn’t make up for someone else’s late one."
+  ],
+  "decides": null,
+  "format": "min",
+  "rows": [
+   {
+    "label": "Early arrivals count as: 0 minutes · Duplicate rows: Count once",
+    "team": true,
+    "value": 23.12
+   },
+   {
+    "label": "Early arrivals count as: 0 minutes · Duplicate rows: Count every copy",
+    "team": false,
+    "value": 23.09
+   },
+   {
+    "label": "Early arrivals count as: Minutes early (negative) · Duplicate rows: Count once",
+    "team": false,
+    "value": 14.91
+   },
+   {
+    "label": "Early arrivals count as: Minutes early (negative) · Duplicate rows: Count every copy",
+    "team": false,
+    "value": 14.87
+   }
+  ]
+ },
+ {
+  "id": "q5",
+  "title": "Busiest airport",
+  "rules": [
+   "The airport with the most scheduled departures (`origin`), including cancelled flights."
+  ],
+  "decides": null,
+  "format": "text",
+  "rows": [
+   {
+    "label": "Cancelled departures: Count them · Duplicate rows: Count every copy",
+    "team": false,
+    "value": "ORD"
+   },
+   {
+    "label": "Cancelled departures: Count them · Duplicate rows: Count once",
+    "team": true,
+    "value": "ORD"
+   },
+   {
+    "label": "Cancelled departures: Leave them out · Duplicate rows: Count once",
+    "team": false,
+    "value": "DEN"
+   },
+   {
+    "label": "Cancelled departures: Leave them out · Duplicate rows: Count every copy",
+    "team": false,
+    "value": "DEN"
+   }
+  ]
+ },
+ {
+  "id": "q6",
+  "title": "Routes",
+  "rules": [
+   "A route is one direction, from `origin` to `dest`, written like `ORD-SEA`.",
+   "Only rank routes or airports by delay when they have at least 50 completed flights, so one extreme flight can’t decide the ranking."
+  ],
+  "decides": null,
+  "format": "text",
+  "rows": [
+   {
+    "label": "Only rank routes with at least: 1 (every route)",
+    "team": false,
+    "value": "GJT-ATL"
+   },
+   {
+    "label": "Only rank routes with at least: 10",
+    "team": false,
+    "value": "CID-DEN"
+   },
+   {
+    "label": "Only rank routes with at least: 50 completed flights",
+    "team": true,
+    "value": "ORD-SEA"
+   }
+  ]
+ }
+]

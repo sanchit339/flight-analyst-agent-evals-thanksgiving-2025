@@ -1,0 +1,44 @@
+{
+ "rows": 92556,
+ "duplicates": 600,
+ "scheduled": 91956,
+ "airlines": 14,
+ "airportCount": 340,
+ "days": [
+  {
+   "date": "2025-11-26",
+   "flights": 20783,
+   "cancelled": 62,
+   "diverted": 38,
+   "caption": "The day before Thanksgiving is one of the busiest travel days of the year: 20,783 flights, and only 62 cancelled."
+  },
+  {
+   "date": "2025-11-27",
+   "flights": 11001,
+   "cancelled": 16,
+   "diverted": 12,
+   "caption": "Thanksgiving Day. Airlines fly a much lighter schedule: 11,001 flights."
+  },
+  {
+   "date": "2025-11-28",
+   "flights": 18380,
+   "cancelled": 63,
+   "diverted": 23,
+   "caption": "Black Friday. 18,380 flights, and the weather holds."
+  },
+  {
+   "date": "2025-11-29",
+   "flights": 20216,
+   "cancelled": 1693,
+   "diverted": 69,
+   "caption": "A snowstorm hits Chicago. 1,693 flights are cancelled across the country, 574 of them leaving O’Hare (ORD)."
+  },
+  {
+   "date": "2025-11-30",
+   "flights": 21576,
+   "cancelled": 831,
+   "diverted": 45,
+   "caption": "Everyone flies home: 21,576 flights, the most of the five days. O’Hare is still digging out, with 226 more cancelled."
+  }
+ ]
+}

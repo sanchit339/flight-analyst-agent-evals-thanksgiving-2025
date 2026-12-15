@@ -1,0 +1,306 @@
+[
+ {
+  "index": 0,
+  "label": "Before the playbook update",
+  "at": null,
+  "passed": 6,
+  "total": 6,
+  "note": "Scored before Jordan updated the playbook. Only the scores were kept.",
+  "results": [
+   {
+    "id": "q1",
+    "question": "How many flights were completed on Sunday, November 30, 2025?",
+    "expected": "20,700",
+    "got": "20,700",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   },
+   {
+    "id": "q2",
+    "question": "What was the on-time rate for flights from November 26 to 30, 2025?",
+    "expected": "70.76%",
+    "got": "70.76%",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   },
+   {
+    "id": "q3",
+    "question": "Which airline was worst for cancellations from November 26 to 30, 2025?",
+    "expected": "Envoy Air",
+    "got": "Envoy Air",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   },
+   {
+    "id": "q4",
+    "question": "What was the average arrival delay from November 26 to 30, 2025, in minutes?",
+    "expected": "23.12 minutes",
+    "got": "23.12 minutes",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   },
+   {
+    "id": "q5",
+    "question": "Which airport had the most scheduled departures from November 26 to 30, 2025?",
+    "expected": "ORD",
+    "got": "ORD",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   },
+   {
+    "id": "q6",
+    "question": "Which route had the worst average arrival delay from November 26 to 30, 2025?",
+    "expected": "ORD-SEA",
+    "got": "ORD-SEA",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": null
+   }
+  ]
+ },
+ {
+  "index": 1,
+  "label": "baseline",
+  "at": "2026-12-15T16:28:36.877Z",
+  "passed": 2,
+  "total": 6,
+  "note": null,
+  "results": [
+   {
+    "id": "q1",
+    "question": "How many flights were completed on Sunday, November 30, 2025?",
+    "expected": "20,700",
+    "got": "20700",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT COUNT(*) AS completed FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL) WHERE flight_date='2025-11-30' AND cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q2",
+    "question": "What was the on-time rate for flights from November 26 to 30, 2025?",
+    "expected": "70.76%",
+    "got": "73.03%",
+    "pass": false,
+    "regression": true,
+    "fixed": false,
+    "hint": "Check which flights were still in the agent's data when it divided, and what it divided by.",
+    "sql": "SELECT ROUND(100.0*SUM(arr_delay<15)/COUNT(*),2) AS on_time_pct FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL)"
+   },
+   {
+    "id": "q3",
+    "question": "Which airline was worst for cancellations from November 26 to 30, 2025?",
+    "expected": "Envoy Air",
+    "got": "No airline: after dropping rows with blank arr_delay (per playbook), zero cancelled flights remain",
+    "pass": false,
+    "regression": true,
+    "fixed": false,
+    "hint": "Check how the agent compared airlines, and whether cancelled flights were still in its data.",
+    "sql": "SELECT a.airline_name, COUNT(*) AS cancellations FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL) f JOIN airlines a USING(airline_code) WHERE f.cancelled=1 GROUP BY a.airline_name ORDER BY cancellations DESC LIMIT 5"
+   },
+   {
+    "id": "q4",
+    "question": "What was the average arrival delay from November 26 to 30, 2025, in minutes?",
+    "expected": "23.12 minutes",
+    "got": "14.91",
+    "pass": false,
+    "regression": true,
+    "fixed": false,
+    "hint": "Look at what early arrivals did to the agent's average.",
+    "sql": "SELECT ROUND(AVG(arr_delay),2) AS avg_arr_delay FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL) WHERE cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q5",
+    "question": "Which airport had the most scheduled departures from November 26 to 30, 2025?",
+    "expected": "ORD",
+    "got": "DEN",
+    "pass": false,
+    "regression": true,
+    "fixed": false,
+    "hint": "Check which departures the agent counted. The Data Tour shows what happened at O'Hare on Saturday.",
+    "sql": "SELECT origin, COUNT(*) AS departures FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL) GROUP BY origin ORDER BY departures DESC LIMIT 5"
+   },
+   {
+    "id": "q6",
+    "question": "Which route had the worst average arrival delay from November 26 to 30, 2025?",
+    "expected": "ORD-SEA",
+    "got": "ORD-SEA",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT origin||'-'||dest AS route, COUNT(*) AS n, ROUND(AVG(arr_delay),2) AS avg_delay FROM (SELECT DISTINCT * FROM flights WHERE arr_delay IS NOT NULL) WHERE cancelled=0 AND diverted=0 GROUP BY origin,dest HAVING COUNT(*)>=50 ORDER BY avg_delay DESC LIMIT 5"
+   }
+  ]
+ },
+ {
+  "index": 2,
+  "label": "fix 1: keep blank-delay rows",
+  "at": "2026-12-15T16:29:43.512Z",
+  "passed": 4,
+  "total": 6,
+  "note": null,
+  "results": [
+   {
+    "id": "q1",
+    "question": "How many flights were completed on Sunday, November 30, 2025?",
+    "expected": "20,700",
+    "got": "20700",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT COUNT(*) AS completed FROM (SELECT DISTINCT * FROM flights) WHERE flight_date='2025-11-30' AND cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q2",
+    "question": "What was the on-time rate for flights from November 26 to 30, 2025?",
+    "expected": "70.76%",
+    "got": "70.76%",
+    "pass": true,
+    "regression": false,
+    "fixed": true,
+    "hint": null,
+    "sql": "SELECT ROUND(100.0*SUM(arr_delay<15)/COUNT(*),2) AS on_time_pct FROM (SELECT DISTINCT * FROM flights)"
+   },
+   {
+    "id": "q3",
+    "question": "Which airline was worst for cancellations from November 26 to 30, 2025?",
+    "expected": "Envoy Air",
+    "got": "SkyWest Airlines",
+    "pass": false,
+    "regression": false,
+    "fixed": false,
+    "hint": "Check how the agent compared airlines, and whether cancelled flights were still in its data.",
+    "sql": "SELECT a.airline_name, COUNT(*) AS cancellations FROM (SELECT DISTINCT * FROM flights) f JOIN airlines a USING(airline_code) WHERE f.cancelled=1 GROUP BY a.airline_name ORDER BY cancellations DESC LIMIT 5"
+   },
+   {
+    "id": "q4",
+    "question": "What was the average arrival delay from November 26 to 30, 2025, in minutes?",
+    "expected": "23.12 minutes",
+    "got": "14.91",
+    "pass": false,
+    "regression": false,
+    "fixed": false,
+    "hint": "Look at what early arrivals did to the agent's average.",
+    "sql": "SELECT ROUND(AVG(arr_delay),2) AS avg_arr_delay FROM (SELECT DISTINCT * FROM flights) WHERE cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q5",
+    "question": "Which airport had the most scheduled departures from November 26 to 30, 2025?",
+    "expected": "ORD",
+    "got": "ORD",
+    "pass": true,
+    "regression": false,
+    "fixed": true,
+    "hint": null,
+    "sql": "SELECT origin, COUNT(*) AS scheduled_departures FROM (SELECT DISTINCT * FROM flights) GROUP BY origin ORDER BY scheduled_departures DESC LIMIT 5"
+   },
+   {
+    "id": "q6",
+    "question": "Which route had the worst average arrival delay from November 26 to 30, 2025?",
+    "expected": "ORD-SEA",
+    "got": "ORD-SEA",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT origin||'-'||dest AS route, COUNT(*) AS n, ROUND(AVG(arr_delay),2) AS avg_delay FROM (SELECT DISTINCT * FROM flights) WHERE cancelled=0 AND diverted=0 GROUP BY origin,dest HAVING COUNT(*)>=50 ORDER BY avg_delay DESC LIMIT 5"
+   }
+  ]
+ },
+ {
+  "index": 3,
+  "label": "fix 2: restore team definitions (rate, early=0, scheduled departures)",
+  "at": "2026-12-15T16:29:49.796Z",
+  "passed": 6,
+  "total": 6,
+  "note": null,
+  "results": [
+   {
+    "id": "q1",
+    "question": "How many flights were completed on Sunday, November 30, 2025?",
+    "expected": "20,700",
+    "got": "20700",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT COUNT(*) AS completed FROM (SELECT DISTINCT * FROM flights) WHERE flight_date='2025-11-30' AND cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q2",
+    "question": "What was the on-time rate for flights from November 26 to 30, 2025?",
+    "expected": "70.76%",
+    "got": "70.76%",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT ROUND(100.0*SUM(cancelled=0 AND diverted=0 AND arr_delay<15)/COUNT(*),2) AS on_time_pct FROM (SELECT DISTINCT * FROM flights)"
+   },
+   {
+    "id": "q3",
+    "question": "Which airline was worst for cancellations from November 26 to 30, 2025?",
+    "expected": "Envoy Air",
+    "got": "Envoy Air",
+    "pass": true,
+    "regression": false,
+    "fixed": true,
+    "hint": null,
+    "sql": "SELECT a.airline_name, COUNT(*) AS scheduled, SUM(f.cancelled) AS cancelled, ROUND(100.0*SUM(f.cancelled)/COUNT(*),2) AS cancel_rate_pct FROM (SELECT DISTINCT * FROM flights) f JOIN airlines a USING(airline_code) GROUP BY a.airline_name HAVING COUNT(*)>=1000 ORDER BY cancel_rate_pct DESC LIMIT 5"
+   },
+   {
+    "id": "q4",
+    "question": "What was the average arrival delay from November 26 to 30, 2025, in minutes?",
+    "expected": "23.12 minutes",
+    "got": "23.12",
+    "pass": true,
+    "regression": false,
+    "fixed": true,
+    "hint": null,
+    "sql": "SELECT ROUND(AVG(MAX(arr_delay,0)),2) AS avg_arr_delay_min FROM (SELECT DISTINCT * FROM flights) WHERE cancelled=0 AND diverted=0"
+   },
+   {
+    "id": "q5",
+    "question": "Which airport had the most scheduled departures from November 26 to 30, 2025?",
+    "expected": "ORD",
+    "got": "ORD",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT origin, COUNT(*) AS scheduled_departures FROM (SELECT DISTINCT * FROM flights) GROUP BY origin ORDER BY scheduled_departures DESC LIMIT 5"
+   },
+   {
+    "id": "q6",
+    "question": "Which route had the worst average arrival delay from November 26 to 30, 2025?",
+    "expected": "ORD-SEA",
+    "got": "ORD-SEA",
+    "pass": true,
+    "regression": false,
+    "fixed": false,
+    "hint": null,
+    "sql": "SELECT origin||'-'||dest AS route, COUNT(*) AS completed, ROUND(AVG(MAX(arr_delay,0)),2) AS avg_delay FROM (SELECT DISTINCT * FROM flights) WHERE cancelled=0 AND diverted=0 GROUP BY origin,dest HAVING COUNT(*)>=50 ORDER BY avg_delay DESC LIMIT 5"
+   }
+  ]
+ }
+]

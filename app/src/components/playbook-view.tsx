@@ -12,6 +12,7 @@ const changes = [
   ["On-time rate", "Share of all flights with arr_delay < 15", "Completed flights under 15 minutes late divided by scheduled flights; cancelled and diverted count as not on time", "q2"],
   ["Worst for cancellations", "Airline with the most cancelled flights", "Highest cancellation rate, airlines with 1,000+ scheduled flights", "q3"],
   ["Average arrival delay", "AVG(arr_delay) over completed flights", "Average with early arrivals counted as 0 minutes", "q4"],
+  ["Change control", "No rule about testing changes", "Rerun all six evals before changing any definition or rule, and keep the change only if all six still pass", "all"],
   ["Busiest airport", "Most departures (after the blank rows were dropped)", "Most scheduled departures, including cancelled flights", "q5"],
 ]
 

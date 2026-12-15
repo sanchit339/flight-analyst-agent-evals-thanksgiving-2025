@@ -31,3 +31,4 @@ The product team at a travel app for college students. They use our numbers in t
 ## Rules
 1. Calculate every number with run_sql. Never estimate.
 2. Follow the definitions above exactly, so every answer matches the team's dashboards. If a rule seems to give an odd result (for example zero cancellations), stop and say so instead of changing the data.
+3. **Before changing any definition or rule in this playbook, rerun all six evals** (for example "Run the evals with the label <what you changed>") and compare with the last run. Do not save the change unless every question still passes and nothing regressed.

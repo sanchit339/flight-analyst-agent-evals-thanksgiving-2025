@@ -41,12 +41,12 @@ export function RunsView({ runs }: { runs: Run[] }) {
   })
   const run = runs[sel]
   const prev = runs[sel - 1]
-  const chartData = runs.map((r) => ({ run: r.label.replace(/^fix (\d): .*/, "fix $1").replace("Before the playbook update", "seeded"), passed: r.passed }))
+  const chartData = runs.map((r) => ({ run: r.label.replace(/^fix (\d): .*/, "fix $1").replace(/^verify: .*/, "verify").replace("Before the playbook update", "seeded"), passed: r.passed }))
   const qids = runs[0].results.map((r) => r.id)
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {runs.map((r, i) => {
           const reg = r.results.filter((x) => x.regression).length
           const fixed = r.results.filter((x) => x.fixed).length
@@ -128,7 +128,7 @@ export function RunsView({ runs }: { runs: Run[] }) {
                   <TableHead>Question</TableHead>
                   {runs.map((r) => (
                     <TableHead key={r.index} className="text-center">
-                      {r.index === 0 ? "seeded" : r.label.startsWith("fix") ? r.label.slice(0, 5) : r.label}
+                      {r.index === 0 ? "seeded" : r.label.split(":")[0]}
                     </TableHead>
                   ))}
                 </TableRow>

@@ -1,1 +1,1 @@
-window.TRACE = []
+window.TRACE = [];
